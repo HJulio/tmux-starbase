@@ -98,6 +98,7 @@ Press **`Ctrl-b`** for the menu:
 |---|---|
 | `t` / `Tab` | Session tree / file tree, on and off |
 | `a` | Next waiting agent, in any workspace |
+| `S` / `R` | Suspend every Claude session to free RAM / resume them all |
 | `f` | Find tab: fuzzy search over every tab |
 | `Space` | Quick terminal: a floating shell in the current directory |
 | `g` | Git: lazygit for the current directory, floating |
@@ -170,6 +171,12 @@ The session tree recognises Claude Code, Codex, opencode, Cursor and others (tha
   while their window is not focused, and macOS must allow them to notify).
 - **Conversation ids.** Each tab remembers the conversation it holds, so a restore types the
   exact `claude --resume <id>`.
+- **Suspend and resume.** `Ctrl-b S` ends every Claude session to give its memory back, and
+  `Ctrl-b R` resumes each one in its own tab. Meanwhile the tab shows a moon and its pane is
+  locked with a notice: `r` or Enter resumes that one, `x` gives the pane up as a normal shell.
+  Sessions started with `--remote-control` are left running, and so is a session that runs
+  `~/.tmux-starbase/bin/claude-sessions.sh suspend` itself. A session that is mid-task loses
+  the unfinished step; its conversation is kept.
 
 Hooks are read when a session starts, so sessions opened before installing do not have them until
 you restart them.
@@ -182,6 +189,7 @@ The layout (workspaces, tabs and names, splits, directories) is saved every 5 mi
 With `install.sh --autostart` this happens at login, before you open a terminal.
 
 - Agents are not started: their command is typed into the tab and waits for Enter.
+- Suspended Claude tabs come back suspended, once a snapshot has been taken after the suspend.
 - The side panels come back closed; reopen them from the menu.
 - Up to 5 minutes of layout changes can be lost, and saving needs a terminal attached.
 - Older snapshots stay in that folder; point the `last` symlink at one to restore it.
@@ -222,6 +230,7 @@ base: `[[ -o interactive && -z $TMUX ]] && ~/.tmux-starbase/bin/motd.sh`.
 | `bin/find-tab.sh`, `bin/next-waiting.sh` | Fuzzy tab finder; jump to a waiting agent |
 | `bin/tailnet-menu.sh`, `bin/docker-menu.sh` | The two menus |
 | `bin/preview`, `bin/motd.sh` | HTML preview over a tunnel; login banner |
+| `bin/claude-sessions.sh` | Suspend and resume every Claude session |
 | `bin/save-claude-sessions.sh`, `claude/` | Claude Code hooks and their installer |
 | `nvim/init.lua` | Look and editor of the file tree |
 | `patches/` | A small patch applied to tmux-pane-tree at install |

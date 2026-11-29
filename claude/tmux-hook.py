@@ -33,6 +33,9 @@ def main():
         return
     if data.get("session_id"):
         tmux("set", "-p", "-t", pane, "@claude_session", data["session_id"])
+        # a Claude is running here again: drop what bin/claude-sessions.sh left when it suspended one
+        tmux("set", "-pu", "-t", pane, "@claude_suspended")
+        tmux("set", "-wu", "-t", pane, "@claude_asleep")
 
     if event == "Stop":
         what = "finished"

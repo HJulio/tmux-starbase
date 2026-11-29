@@ -9,7 +9,8 @@
 #
 # Agents are never started automatically: after a restore, each tab that was running Claude gets
 # its command typed and waits for Enter. Resuming a conversation that is still open somewhere else
-# forks its history.
+# forks its history. Tabs whose Claude was suspended come back locked, as they were (see
+# claude-sessions.sh).
 #
 # From another machine: ssh -t <this-host> starbase   (see client/ in the repo)
 . "${STARBASE_HOME:-$HOME/.tmux-starbase}/bin/lib.sh"
@@ -45,7 +46,7 @@ tab() {
 restore_saved() {
   $T new-session -d -s _boot -c "$HOME"
   $T run-shell "$RESTORE" >/dev/null 2>&1
-  TMUX_CMD="$T" /usr/bin/python3 - "$SAVE" <<'PY'
+  TMUX_CMD="$T" STARBASE_HOME="$STARBASE_HOME" /usr/bin/python3 - "$SAVE" <<'PY'
 import os, re, subprocess, sys
 
 tmux = os.environ["TMUX_CMD"].split()
@@ -53,6 +54,9 @@ sidebars = []
 rows = [line.rstrip("\n").split("\t") for line in open(sys.argv[1], encoding="utf-8", errors="replace")]
 # conversation ids recorded per pane by the Claude hook (lines added by save-claude-sessions.sh)
 recorded = {tuple(f[1:4]): f[4] for f in rows if f[0] == "claude" and len(f) == 5}
+# panes whose Claude was suspended when the snapshot was taken, with their resume command
+suspended = {tuple(f[1:4]): f[4] for f in rows if f[0] == "suspended" and len(f) == 5}
+hold = " " + os.environ["STARBASE_HOME"] + "/bin/claude-sessions.sh hold"
 for f in rows:
     if f[0] != "pane" or len(f) < 11:
         continue
@@ -60,6 +64,11 @@ for f in rows:
     target = f"={session}:{window}.{pane}"
     if title == "Sidebar" or (command == "nvim" and "nvim_tree_remote" in full):
         sidebars.append((session, int(window), int(pane), target))
+    elif (session, window, pane) in suspended:
+        # back to how suspend left it: locked, moon on the tab, waiting for "Resume Claude sessions"
+        subprocess.run(tmux + ["set", "-p", "-t", target, "@claude_suspended", suspended[(session, window, pane)]])
+        subprocess.run(tmux + ["set", "-w", "-t", target, "@claude_asleep", "1"])
+        subprocess.run(tmux + ["send-keys", "-t", target, hold, "Enter"])
     elif command == "claude":
         # drop the binary path and the inline settings blobs some launchers add
         args = re.sub(r"--settings \{.*\}\}|--mcp-config=\S+", "", full).split()[1:]
