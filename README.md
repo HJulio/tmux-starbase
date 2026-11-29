@@ -114,7 +114,9 @@ Without the prefix: `Option+1..9` goes to tab N, `Option+Shift+←/→` to the p
 
 With the mouse: click a tab or a row of the tree to go there; click the red counter, the
 container count or the tailnet name for their menus; click anywhere else on the right of the bar
-for the main menu; right-click a pane for tmux's pane menu.
+for the main menu; right-click a pane for tmux's pane menu. `Option+click` on a file path printed
+in a pane opens that file in an editor pane above (relative paths are resolved from the pane's
+directory; a `:line` suffix is ignored).
 
 ## Your workspaces
 
@@ -204,7 +206,7 @@ All of these are detected at run time. Without them, their part of the bar or me
 | Docker (`docker` on the PATH, or OrbStack) | `on`/`off` and the number of running containers; a menu that lists them and shows their logs |
 | Tailscale (the `tailscale` CLI, or the macOS app) | The tailnet in the bar, the tailnet menu, and machine names instead of addresses |
 | `lazygit` | The floating git window |
-| `fresh-editor` | The editor for files picked in the tree. Otherwise `$EDITOR`, then `nano`; set `STARBASE_EDITOR` to choose |
+| `fresh-editor` | The editor for files picked in the tree or opened with `Option+click`. Otherwise `$EDITOR`, then `nano`; set `STARBASE_EDITOR` to choose |
 | Claude Code | Notifications and conversation ids |
 
 ## Making it yours
@@ -231,6 +233,7 @@ base: `[[ -o interactive && -z $TMUX ]] && ~/.tmux-starbase/bin/motd.sh`.
 | `bin/tailnet-menu.sh`, `bin/docker-menu.sh` | The two menus |
 | `bin/preview`, `bin/motd.sh` | HTML preview over a tunnel; login banner |
 | `bin/claude-sessions.sh` | Suspend and resume every Claude session |
+| `bin/open-path.sh` | `Option+click` on a file path: opens it in an editor pane |
 | `bin/save-claude-sessions.sh`, `claude/` | Claude Code hooks and their installer |
 | `nvim/init.lua` | Look and editor of the file tree |
 | `patches/` | A small patch applied to tmux-pane-tree at install |
